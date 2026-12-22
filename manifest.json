@@ -1,7 +1,7 @@
 {
   "name": "PBE Coach",
   "short_name": "PBE Coach",
-  "description": "Tools for Pathfinder Bible Experience coaches. In development.",
+  "description": "Plan the season, teach each practice and track progress for Pathfinder Bible Experience teams.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

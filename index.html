@@ -4,10 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="pbe-site" content="coach">
-    <meta name="description" content="PBE Coach is a new, in-development part of PBEfocus.com for Pathfinder Bible Experience coaches and team leaders.">
+    <meta name="description" content="PBE Coach helps Pathfinder Bible Experience coaches plan the season, teach each practice, run check-ins and track progress.">
+    <meta name="robots" content="noindex, nofollow" />
     <title>PBE Coach | PBEfocus.com</title>
+    <script src="assets/js/gate.js"></script>
     <link rel="stylesheet" href="assets/css/styles.css" />
     <link rel="stylesheet" href="assets/css/brand.css" />
+    <link rel="stylesheet" href="assets/css/coach.css" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -41,28 +44,8 @@
       </div>
     </header>
 
-    <main>
-      <section class="mission-statement">
-        <p class="dev-badge"><span aria-hidden="true">&#128679;</span> In development</p>
-        <h1>PBE Coach</h1>
-        <p>
-          A new part of the PBEfocus.com family, built for Pathfinder Bible Experience coaches
-          and team leaders. It's still being built, so there's nothing to use here yet.
-        </p>
-      </section>
-
-      <section class="panel">
-        <h2>Coming soon</h2>
-        <p>
-          Like the other PBEfocus.com tools, Coach will be free, and designed to work on your
-          phone as well as a computer. Check back soon, or follow along on the
-          <a href="https://github.com/antgiant/pbefocus.com/discussions">PBEfocus discussion board</a> to share what would help your team most.
-        </p>
-        <p>
-          In the meantime, the other PBEfocus.com tools are ready to use.
-        </p>
-        <a class="btn" href="https://pbefocus.com">Explore PBEfocus.com</a>
-      </section>
+    <main class="app" id="app">
+      <noscript><p class="panel">PBE Coach needs JavaScript turned on.</p></noscript>
     </main>
 
     <footer class="site-footer">
@@ -77,5 +60,9 @@
       </p>
       <p>&copy; PBE Focus. All rights reserved.</p>
     </footer>
+    <script src="assets/vendor/qrcode-generator.js"></script>
+    <script src="assets/js/coach-core.js"></script>
+    <script src="assets/js/coach-content.js"></script>
+    <script src="assets/js/coach-app.js"></script>
   </body>
 </html>
