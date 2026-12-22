@@ -18,3 +18,15 @@ password page as described in `README.md`.
 in the `pbefocus.com` repo and run `node scripts/sync-brand.mjs` there. `index.html` sets
 `<html data-site="coach">` (gold accent). The header lockup mark, favicons and PWA icons are in
 `assets/` (`site-mark*.svg`, `favicon.svg`, `icon-*.png`, `apple-touch-icon.png`, root `favicon.ico`).
+
+## Shared blocks and teams
+
+`assets/js/teams/`, `assets/css/pbe-builders.css` and `assets/vendor/yjs-bundle.min.js` are **vendored
+copies** from `pbefocus.com/shared/` -- do not edit them here; change them there and run
+`node scripts/sync-teams.mjs`. They keep one team and block list on the device for every PBEfocus.com
+site. Coach still works from its own copy in `pbeCoach.v1`; `assets/js/coach-shared.js` (pure, tested in
+`tests/shared.test.js`) keeps the season's blocks and teams in step both ways, using the pairs saved in
+`state.sharedLink`. Rules: nothing is deleted on either side (a block or team removed in Coach stays in the
+shared list and isn't brought back), a block emptied elsewhere keeps Coach's verses, a member keeps a
+name the shared slot lacks, and the first link saves `pbeCoach.v1.before-shared`. Kid links and `kid.html`
+never touch the shared list. The older `pbe-coach-teams:v1` copy is left as it is.

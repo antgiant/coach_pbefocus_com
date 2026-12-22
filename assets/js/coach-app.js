@@ -1,8 +1,8 @@
 /*
  * PBE Coach app. Everything is saved in this browser (localStorage) under
  * "pbeCoach.v1". Names typed for team members stay on this device; kid links
- * never carry a name. Cloud sync arrives with the shared team and block list
- * that all PBEfocus.com sites will use.
+ * never carry a name. The season's blocks and teams are also kept in step with
+ * the team and block list shared by every PBEfocus.com site (see coach-shared.js).
  */
 (function () {
   "use strict";
@@ -101,9 +101,74 @@
     }
   }
   function save() {
+    // Pair new blocks and teams with the shared list first, so the pairs are saved with them
+    var pending = sharedPending();
     try { localStorage.setItem(STORE, JSON.stringify(state)); }
     catch (e) { alert("Coach couldn't save on this device: " + e.message); }
     try { localStorage.setItem(SHARED_MIRROR, JSON.stringify(toSharedShape())); } catch (e) {}
+    if (pending) pushShared(pending);
+  }
+
+  /*
+   * The team and block list shared by every PBEfocus.com site (assets/js/teams/, loaded after the
+   * page is up). Coach keeps its own copy in pbeCoach.v1; CoachShared keeps the season's blocks and
+   * teams in step both ways, by the pairs in state.sharedLink. Before the first link a copy of
+   * pbeCoach.v1 is kept under pbeCoach.v1.before-shared, so nothing Coach had is lost.
+   */
+  var S = window.CoachShared;
+  var shared = { teams: null, model: null };
+  function sharedPending() {
+    if (!shared.teams || shared.teams.status === "connecting") return null;
+    var list = shared.teams.state;
+    state.sharedLink = S.linkUp(state, list, state.sharedLink, shared.model.newId);
+    var out = S.toShared(state, list, state.sharedLink);
+    return out.seasons.length || out.blocks.length || out.teams.length ? out : null;
+  }
+  function pushShared(out) {
+    var M = shared.model;
+    shared.teams.update(function (list) {
+      out.seasons.forEach(function (x) { list = M.putSeason(list, x); });
+      out.blocks.forEach(function (x) { list = M.putBlock(list, x); });
+      out.teams.forEach(function (x) { list = M.putTeam(list, x); });
+      return list;
+    });
+  }
+  function onSharedChange(list, status) {
+    if (status === "connecting") return; // wait until the list kept for every site is found
+    if (!state.sharedLink) {
+      try {
+        if (!localStorage.getItem(STORE + ".before-shared")) localStorage.setItem(STORE + ".before-shared", JSON.stringify(state));
+      } catch (e) {}
+    }
+    state.sharedLink = S.linkUp(state, list, state.sharedLink, shared.model.newId);
+    var changed = S.fromShared(state, list, state.sharedLink, { uid: uid, newKey: C.randomKey });
+    save();
+    // Redraw for news from other sites, but not under someone typing
+    var typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (changed && !typing) render();
+  }
+  function startShared() {
+    var ready = window.Y && window.Y.Doc ? Promise.resolve() : loadScript("assets/vendor/yjs-bundle.min.js");
+    ready.then(function () {
+      return Promise.all([import("./teams/client.js"), import("./teams/model.js")]);
+    }).then(function (mods) {
+      shared.model = mods[1];
+      shared.teams = mods[0].connectTeams();
+      shared.teams.subscribe(onSharedChange);
+    }).catch(function () { /* Coach works on its own copy as before */ });
+  }
+  function sharedBuilders() {
+    function open(kind) {
+      if (!shared.teams) { alert("The shared list is still loading. Try again in a moment."); return; }
+      Promise.all([import("./teams/builders.js"), import("./teams/seasons.js")]).then(function (mods) {
+        var opts = { teams: shared.teams, seasons: mods[1].SEASONS };
+        if (kind === "blocks") mods[0].openBlocksBuilder(opts); else mods[0].openTeamBuilder(opts);
+      });
+    }
+    return panel("Blocks and teams on every PBEfocus.com site",
+      h("p", { "class": "muted", text: "Coach's blocks and teams are shared with Quiz, Score, Flash Cards and Karaoke on this device. These are the same Blocks and Team builders those sites use." }),
+      h("button", { "class": "btn small", text: "Edit blocks", onclick: function () { open("blocks"); } }), " ",
+      h("button", { "class": "btn small", text: "Edit teams", onclick: function () { open("teams"); } }));
   }
 
   /*
@@ -446,6 +511,7 @@
       } })));
 
     out.push(whatToStudy());
+    out.push(sharedBuilders());
     return out;
   }
   function whatToStudy() {
@@ -727,10 +793,12 @@
     if (!state.teams.length) {
       out.push(panel("Teams", h("p", { text: "Add a team to give each player their blocks, a role and a kid link." }),
         h("button", { "class": "btn", text: "Add a team", onclick: function () { newTeam(); render(); } })));
+      out.push(sharedBuilders());
       return out;
     }
     state.teams.forEach(function (t, ti) { out.push(teamPanel(t, ti)); });
     out.push(h("button", { "class": "btn", text: "Add another team", onclick: function () { newTeam(); render(); } }));
+    out.push(sharedBuilders());
     return out;
   }
   function teamPanel(t, ti) {
@@ -943,6 +1011,7 @@
     save();
     window.addEventListener("hashchange", function () { if (route() !== "practice") { practice = null; clearInterval(timerHandle); } render(); });
     render();
+    startShared();
   }
   if (document.documentElement.classList.contains("gate-locked")) document.addEventListener("coach-gate-open", start, { once: true });
   else start();
