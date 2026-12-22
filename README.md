@@ -3,7 +3,7 @@
 Coach is the part of the [PBEfocus.com](https://pbefocus.com) family for Pathfinder Bible Experience
 coaches and team leaders. Served at https://coach.pbefocus.com via GitHub Pages (`CNAME`).
 
-**Status: testing.** Every page sits behind a testing password page (`assets/js/gate.js`), and the
+**Status: testing.** Every page sits behind the shared tester password (`assets/js/gate.js`), and the
 site is marked `noindex`. The password is a curtain, not security: this repository is public.
 
 ## What it does
@@ -30,14 +30,15 @@ Settings. Cloud sync and the shared team and block list arrive with the family-w
 - `assets/js/coach-core.js` pure logic (blocks, pace, codes), tested by `node --test tests/*.test.js`
 - `assets/js/coach-content.js` built-in lessons, roles, test day guide and links
 - `assets/js/coach-app.js` the coach app; `assets/js/coach-kid.js` the Study Quest page
-- `assets/js/gate.js` testing password page; `gate-hash.txt` holds the salted SHA-256 hash
+- `assets/js/gate.js` testing password page, using `assets/js/tester-gate.js`
 
 ## Testing password
 
-If `gate-hash.txt` is missing, the site shows a "Set the Coach testing password" form. It hashes the
-password in the browser and opens GitHub's new-file page with the hash filled in. To change the password,
-delete `gate-hash.txt` and set a new one. **To open the site for everyone,** remove the `gate.js` script
-tag from `index.html` and `kid.html`, delete `gate-hash.txt`, drop the `noindex` meta tags, and flip
-`coach` to `live: true` in `pbefocus.com/site-nav.js`.
+Coach uses the shared PBEfocus.com tester pass. `assets/js/tester-gate.js` is an unchanged copy of
+`pbefocus.com/tester-gate.js` (change it there, then copy it here); `assets/js/gate.js` shows the
+password form and opens the app. The right password on any testing site is remembered on every
+pbefocus.com site, and the menu then lists every testing site. **To open the site for everyone,**
+remove the `gate.js` script tag from `index.html` and `kid.html`, drop the `noindex` meta tags, and
+flip `coach` to `live: true` in `pbefocus.com/site-nav.js`.
 
 Static HTML/CSS/JS, no build step, no backend. To preview locally: `python3 -m http.server`.
