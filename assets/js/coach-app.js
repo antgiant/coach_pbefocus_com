@@ -103,6 +103,35 @@
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); }
     catch (e) { alert("Coach couldn't save on this device: " + e.message); }
+    try { localStorage.setItem(SHARED_MIRROR, JSON.stringify(toSharedShape())); } catch (e) {}
+  }
+
+  /*
+   * A copy of the season, blocks and teams in the shared "pbe.teams.v1" shape that
+   * all PBEfocus.com sites will use, so the later switch to the shared list can merge
+   * it without losing anything. Coach itself still reads pbeCoach.v1.
+   */
+  var SHARED_MIRROR = "pbe-coach-teams:v1";
+  function toSharedShape() {
+    var now = Date.now(), seasonId = "coach-season";
+    function bookId(name) { var b = C.bookByName(books(), name); return b ? b.id : name; }
+    return {
+      schema: "pbe.teams.v1",
+      seasons: [{ id: seasonId, name: String(state.season.name || "").slice(0, 60), yearId: "2026-current", updatedAt: now }],
+      blocks: state.season.blocks.map(function (b, i) {
+        return { id: b.id, seasonId: seasonId, name: b.name, order: i, updatedAt: now,
+          ranges: b.ranges.map(function (r) {
+            var whole = r.from === 1 && r.to === C.chapterVerses(books(), r.book, r.ch);
+            return whole ? { book: bookId(r.book), chapter: r.ch } : { book: bookId(r.book), chapter: r.ch, from: r.from, to: r.to };
+          }) };
+      }),
+      teams: state.teams.map(function (t, i) {
+        return { id: t.id, seasonId: seasonId, name: t.name, type: t.type, order: i, updatedAt: now,
+          slots: t.members.map(function (m) { return { number: m.slot, alternate: !!m.alt, name: m.name || null, blockIds: m.blocks.slice(0, 3) }; }) };
+      }),
+      selection: {},
+      deleted: {}
+    };
   }
 
   /* ---------------- season math ---------------- */
