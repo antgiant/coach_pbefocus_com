@@ -16,5 +16,5 @@ flip `coach`'s `live` to `true` in `pbefocus.com/site-nav.js` and redeploy that 
 
 `assets/css/brand.css` is a **vendored copy** of `pbefocus.com/brand.css` -- do not edit it here. Change it
 in the `pbefocus.com` repo and run `node scripts/sync-brand.mjs` there. `index.html` sets
-`<html data-site="coach">` (amber accent). The header lockup mark, favicons and PWA icons are in
+`<html data-site="coach">` (gold accent). The header lockup mark, favicons and PWA icons are in
 `assets/` (`site-mark*.svg`, `favicon.svg`, `icon-*.png`, `apple-touch-icon.png`, root `favicon.ico`).
